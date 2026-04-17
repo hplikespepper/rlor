@@ -13,6 +13,7 @@ def AutoEmbedding(problem_name, config):
     mapping = {
         "tsp": TSPEmbedding,
         "cvrp": VRPEmbedding,
+        "mvcvrp": MVCVRPEmbedding,
         "sdvrp": VRPEmbedding,
         "pctsp": PCTSPEmbedding,
         "op": OPEmbedding,
@@ -88,6 +89,19 @@ class VRPEmbedding(nn.Module):
         # batch, n_customer+1, embedding_dim
         out = torch.cat((depot_embedding, node_embeddings), 1)
         return out
+
+
+class MVCVRPEmbedding(VRPEmbedding):
+    """
+    Embedding for multi-vehicle CVRP.
+    Identical node/depot embeddings as VRPEmbedding but the context dimension is
+    embedding_dim + 2 (last-node embedding + remaining_capacity + vehicle_progress).
+    """
+
+    def __init__(self, embedding_dim):
+        super(MVCVRPEmbedding, self).__init__(embedding_dim)
+        # Override context_dim to accommodate the extra vehicle_progress scalar
+        self.context_dim = embedding_dim + 2
 
 
 class PCTSPEmbedding(nn.Module):

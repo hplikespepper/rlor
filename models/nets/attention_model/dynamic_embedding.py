@@ -12,6 +12,7 @@ def AutoDynamicEmbedding(problem_name, config):
     mapping = {
         "tsp": NonDyanmicEmbedding,
         "cvrp": NonDyanmicEmbedding,
+        "mvcvrp": NonDyanmicEmbedding,
         "sdvrp": SDVRPDynamicEmbedding,
         "pctsp": NonDyanmicEmbedding,
         "op": NonDyanmicEmbedding,

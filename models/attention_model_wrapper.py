@@ -138,24 +138,30 @@ class stateWrapper:
         if problem == "tsp":
             self.is_initial_action = self.states["is_initial_action"].to(torch.bool)
             self.first_a = self.states["first_node_idx"]
-        elif problem == "cvrp":
+        elif problem in ("cvrp",):
             input = {
                 "loc": self.states["observations"],
                 "depot": self.states["depot"].squeeze(-1),
                 "demand": self.states["demand"],
             }
             self.states["observations"] = input
-            # self.VEHICLE_CAPACITY = 0
-            # self.used_capacity = -self.states["current_load"]
-            # 改为环境中的 capacity_limit，并直接用 current_load
-            # 注意：capacity_limit 需要从 env 里传入 obs（可在 env._update_state 中新增一项）
-            # 先在第 1 维和第 2 维各插入一个维度，得到形状 [batch, 1, 1]
             self.VEHICLE_CAPACITY = self.states["capacity_limit"]
             self.used_capacity   = self.states["current_load"]
+        elif problem == "mvcvrp":
+            input = {
+                "loc": self.states["observations"],
+                "depot": self.states["depot"].squeeze(-1),
+                "demand": self.states["demand"],
+            }
+            self.states["observations"] = input
+            self.VEHICLE_CAPACITY = self.states["capacity_limit"]
+            self.used_capacity   = self.states["current_load"]
+            # vehicle_progress: normalized trip/vehicle index in [0,1], shape [B, n_traj]
+            self.vehicle_progress = self.states["vehicle_progress"]
 
     def get_current_node(self):
         return self.states["last_node_idx"]
 
     def get_mask(self):
         # 返回True表示需要被mask掉的位置（不可访问）
-        return (1 - self.states["action_mask"]).to(torch.bool)
+        return ~self.states["action_mask"].to(torch.bool)

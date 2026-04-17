@@ -44,6 +44,12 @@ class RecordEpisodeStatistics(gym.Wrapper):
                     "l": episode_length,
                     "t": round(time.perf_counter() - self.t0, 6),
                 }
+                # Record per-vehicle distances if available (multi-vehicle env)
+                if hasattr(self.env, 'vehicle_distance'):
+                    vd = self.env.vehicle_distance[i]  # (num_vehicles,)
+                    episode_info["total_distance"] = float(vd.sum())
+                    episode_info["makespan"] = float(vd.max())
+                    episode_info["vehicle_distances"] = vd.tolist()
                 infos[i]["episode"] = episode_info
                 self.return_queue.append(episode_return)
                 self.length_queue.append(episode_length)

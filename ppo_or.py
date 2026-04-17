@@ -136,14 +136,14 @@ if __name__ == "__main__":
             monitor_gym=True,
             save_code=True,
         )
-    writer = SummaryWriter(f"runs_2/{run_name}")
+    writer = SummaryWriter(f"runs_50/{run_name}")
     writer.add_text(
         "hyperparameters",
         "|param|value|\n|-|-|\n%s"
         % ("\n".join([f"|{key}|{value}|" for key, value in vars(args).items()])),
     )
-    os.makedirs(os.path.join(f"runs_2/{run_name}", "ckpt"), exist_ok=True)
-    shutil.copy(__file__, os.path.join(f"runs_2/{run_name}", "main.py"))
+    os.makedirs(os.path.join(f"runs_50/{run_name}", "ckpt"), exist_ok=True)
+    shutil.copy(__file__, os.path.join(f"runs_50/{run_name}", "main.py"))
     # TRY NOT TO MODIFY: seeding
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -408,7 +408,7 @@ if __name__ == "__main__":
         print("SPS:", int(global_step / (time.time() - start_time)))
         writer.add_scalar("charts/SPS", int(global_step / (time.time() - start_time)), global_step)
         if update % 1000 == 0 or update == num_updates:
-            torch.save(agent.state_dict(), f"runs_2/{run_name}/ckpt/{update}.pt")
+            torch.save(agent.state_dict(), f"runs_50/{run_name}/ckpt/{update}.pt")
         if update % 100 == 0 or update == num_updates:
             agent.eval()
             test_obs = test_envs.reset()
