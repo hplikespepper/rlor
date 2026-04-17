@@ -13,6 +13,7 @@ def AutoContext(problem_name, config):
     mapping = {
         "tsp": TSPContext,
         "cvrp": VRPContext,
+        "mvcvrp": MVCVRPContext,
         "sdvrp": VRPContext,
         "pctsp": PCTSPContext,
         "op": OPContext,
@@ -195,6 +196,27 @@ class VRPContext(PrevNodeContext):
     #     # 将其扩展为 [batch, 1, 1]，对应 PrevNodeContext.forward 中 prev_node_embedding [batch,1,embed_dim]
     #     state_embedding = remaining_capacity.unsqueeze(1)
     #     return state_embedding
+
+
+class MVCVRPContext(PrevNodeContext):
+    """
+    Context node embedding for multi-vehicle CVRP.
+    Extends VRPContext by appending the normalized vehicle/trip index so the
+    model can distinguish trip 1 from trip 2 and learn to split requests.
+
+    State embedding: [remaining_capacity, vehicle_progress]  (2 scalars)
+    context_dim must equal embedding_dim + 2.
+    """
+
+    def __init__(self, context_dim):
+        super(MVCVRPContext, self).__init__(context_dim)
+
+    def _state_embedding(self, embeddings, state):
+        # remaining_capacity: [B, n_traj, 1]
+        remaining_cap = state.VEHICLE_CAPACITY.unsqueeze(-1) - state.used_capacity.unsqueeze(-1)
+        # vehicle_progress: [B, n_traj] -> [B, n_traj, 1]  (0=trip1, 1=trip2, ...)
+        vehicle_progress = state.vehicle_progress.unsqueeze(-1)
+        return torch.cat([remaining_cap, vehicle_progress], dim=-1)  # [B, n_traj, 2]
 
 
 class PCTSPContext(PrevNodeContext):
